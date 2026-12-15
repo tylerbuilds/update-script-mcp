@@ -204,4 +204,25 @@ describe('Update Script Tools Integration Tests', () => {
       expect(content).toContain('Code Metrics');
     });
   });
-}); 
+});
+it('keeps ignored trees out of analysis under a project path containing braces', async () => {
+  const { DependencyAnalyzer } = await import('../src/analyzers/DependencyAnalyzer.js');
+  const { DiagramGenerator } = await import('../src/analyzers/DiagramGenerator.js');
+  const { MetricsAnalyzer } = await import('../src/analyzers/MetricsAnalyzer.js');
+  const cwd = await fs.mkdtemp(path.join(tmpdir(), 'project-{a,b}-'));
+  try {
+    for (const dir of ['src/views', 'node_modules/example', 'dist', 'build', '.next']) {
+      await fs.outputFile(path.join(cwd, dir, 'Fixture.tsx'), 'export const Fixture = () => <div />;');
+    }
+    const graph = await new DependencyAnalyzer(cwd).analyze();
+    expect(graph.nodes).toHaveLength(1);
+    expect(graph.nodes[0].id.replace(/\\/g, '/')).toContain('src/views/Fixture.tsx');
+    const metrics = await new MetricsAnalyzer(cwd).analyze();
+    expect(metrics.summary.totalFiles).toBe(1);
+    const diagram = await new DiagramGenerator({ type: 'structure', format: 'mermaid', cwd }).generate();
+    expect(diagram).toContain('views');
+    expect(diagram).not.toContain('node_modules');
+  } finally {
+    await fs.remove(cwd);
+  }
+});
