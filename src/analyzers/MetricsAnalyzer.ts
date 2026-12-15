@@ -1,6 +1,6 @@
 import fs from 'fs-extra';
 import path from 'path';
-import { glob } from 'glob';
+import glob from 'fast-glob';
 
 interface FileMetrics {
   filePath: string;
@@ -80,6 +80,7 @@ export class MetricsAnalyzer {
     // Find all source files
     const sourceFiles = await glob('**/*.{js,jsx,ts,tsx,css,scss,html,md,json}', {
       cwd: this.cwd,
+      followSymbolicLinks: false,
       ignore: [
         '**/node_modules/**',
         '**/dist/**',

@@ -1,6 +1,6 @@
 import fs from 'fs-extra';
 import path from 'path';
-import { glob } from 'glob';
+import glob from 'fast-glob';
 import { DependencyAnalyzer } from './DependencyAnalyzer.js';
 
 interface DiagramOptions {
@@ -79,6 +79,7 @@ export class DiagramGenerator {
     // Focus on React components
     const componentFiles = await glob('**/*.{jsx,tsx}', {
       cwd: this.options.cwd,
+      followSymbolicLinks: false,
       ignore: [
         '**/node_modules/**',
         '**/dist/**',
@@ -105,8 +106,10 @@ export class DiagramGenerator {
     const directories = new Map<string, string[]>();
     
     // Get all directories
-    const allDirs = await glob('**/', {
+    const allDirs = await glob('**/*', {
+      onlyDirectories: true,
       cwd: this.options.cwd,
+      followSymbolicLinks: false,
       ignore: [
         '**/node_modules/**',
         '**/dist/**',

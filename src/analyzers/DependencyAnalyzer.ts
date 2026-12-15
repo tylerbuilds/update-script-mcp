@@ -1,6 +1,6 @@
 import fs from 'fs-extra';
 import path from 'path';
-import { glob } from 'glob';
+import glob from 'fast-glob';
 
 export interface DependencyNode {
   id: string;
@@ -35,6 +35,7 @@ export class DependencyAnalyzer {
     // Get all JavaScript/TypeScript files
     const jsFiles = await glob('**/*.{js,jsx,ts,tsx}', {
       cwd: this.cwd,
+      followSymbolicLinks: false,
       ignore: [
         '**/node_modules/**',
         '**/dist/**',
