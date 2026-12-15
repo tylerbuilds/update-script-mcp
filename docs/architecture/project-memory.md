@@ -2,7 +2,7 @@
 
 ## 📋 Project Metadata
 
-- **Project Path:** `/Users/tyler/projects/update-script`
+- **Project Path:** `/workspace/projects/update-script`
 - **Documentation Generated:** 2025-03-17T21:34:47.161Z
 
 - **Project Name:** update-script-mcp

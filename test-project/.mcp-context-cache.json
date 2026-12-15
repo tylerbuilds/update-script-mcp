@@ -12,7 +12,7 @@
     "lastModified": "2025-03-17T21:36:20.651Z"
   },
   "architecture": {
-    "content": "# AI-Optimized Project Memory Bank\n\n## 📋 Project Metadata\n\n- **Project Path:** `/Users/tyler/projects/update-script/test-project`\n- **Documentation Generated:** 2025-03-17T21:36:20.651Z\n\n- **Project Name:** test-next-app\n- **Project Description:** A test Next.js project\n- **Version:** 0.1.0\n\n## 📁 Project Structure\n\n### Directory Hierarchy\n```\n  docs/\n    analysis/\n    architecture/\n    diagrams/\n  public/\n  src/\n    components/\n    hooks/\n    pages/\n    utils/\n  styles/\n```\n\n",
+    "content": "# AI-Optimized Project Memory Bank\n\n## 📋 Project Metadata\n\n- **Project Path:** `/workspace/projects/update-script/test-project`\n- **Documentation Generated:** 2025-03-17T21:36:20.651Z\n\n- **Project Name:** test-next-app\n- **Project Description:** A test Next.js project\n- **Version:** 0.1.0\n\n## 📁 Project Structure\n\n### Directory Hierarchy\n```\n  docs/\n    analysis/\n    architecture/\n    diagrams/\n  public/\n  src/\n    components/\n    hooks/\n    pages/\n    utils/\n  styles/\n```\n\n",
     "lastModified": "2025-03-17T21:36:20.658Z"
   }
 }

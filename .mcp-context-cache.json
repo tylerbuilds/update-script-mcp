@@ -12,7 +12,7 @@
     "lastModified": "2025-03-17T21:34:47.161Z"
   },
   "architecture": {
-    "content": "# AI-Optimized Project Memory Bank\n\n## 📋 Project Metadata\n\n- **Project Path:** `/Users/tyler/projects/update-script`\n- **Documentation Generated:** 2025-03-17T21:34:47.161Z\n\n- **Project Name:** update-script-mcp\n- **Project Description:** MCP server for automatic project structure documentation\n- **Version:** 0.1.0\n\n## 📁 Project Structure\n\n### Directory Hierarchy\n```\n  dist/\n  docs/\n    analysis/\n    architecture/\n    diagrams/\n  examples/\n    demo-project/\n      src/\n        components/\n        pages/\n        utils/\n  node_modules/\n  src/\n    analyzers/\n    services/\n    templates/\n      blank-js/\n        app/\n        components/\n        hooks/\n        lib/\n  test/\n  test-manual/\n    src/\n      components/\n      utils/\n  tests/\n    mocks/\n```\n\n",
+    "content": "# AI-Optimized Project Memory Bank\n\n## 📋 Project Metadata\n\n- **Project Path:** `/workspace/projects/update-script`\n- **Documentation Generated:** 2025-03-17T21:34:47.161Z\n\n- **Project Name:** update-script-mcp\n- **Project Description:** MCP server for automatic project structure documentation\n- **Version:** 0.1.0\n\n## 📁 Project Structure\n\n### Directory Hierarchy\n```\n  dist/\n  docs/\n    analysis/\n    architecture/\n    diagrams/\n  examples/\n    demo-project/\n      src/\n        components/\n        pages/\n        utils/\n  node_modules/\n  src/\n    analyzers/\n    services/\n    templates/\n      blank-js/\n        app/\n        components/\n        hooks/\n        lib/\n  test/\n  test-manual/\n    src/\n      components/\n      utils/\n  tests/\n    mocks/\n```\n\n",
     "lastModified": "2025-03-17T21:34:47.282Z"
   }
 }
