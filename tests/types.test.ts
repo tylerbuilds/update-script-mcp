@@ -1,3 +1,5 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
 import { 
   OPERATIONS, 
   UpdateScriptOperation,
@@ -5,36 +7,36 @@ import {
 } from '../src/types.js';
 
 describe('Types', () => {
-  test('OPERATIONS should contain all expected operation types', () => {
-    expect(OPERATIONS).toContain('run_update');
-    expect(OPERATIONS).toContain('list_updates');
-    expect(OPERATIONS).toContain('watch_project');
-    expect(OPERATIONS).toContain('stop_watching');
-    expect(OPERATIONS).toContain('custom_template_js');
-    expect(OPERATIONS).toContain('analyze_dependencies');
-    expect(OPERATIONS).toContain('generate_metrics');
-    expect(OPERATIONS).toContain('create_visual_diagram');
-    expect(OPERATIONS).toContain('generate_memory_bank');
-    expect(OPERATIONS.length).toBe(9);
+  it('OPERATIONS should contain all expected operation types', () => {
+    assert.ok(OPERATIONS.includes('run_update'));
+    assert.ok(OPERATIONS.includes('list_updates'));
+    assert.ok(OPERATIONS.includes('watch_project'));
+    assert.ok(OPERATIONS.includes('stop_watching'));
+    assert.ok(OPERATIONS.includes('custom_template_js'));
+    assert.ok(OPERATIONS.includes('analyze_dependencies'));
+    assert.ok(OPERATIONS.includes('generate_metrics'));
+    assert.ok(OPERATIONS.includes('create_visual_diagram'));
+    assert.ok(OPERATIONS.includes('generate_memory_bank'));
+    assert.equal(OPERATIONS.length, 9);
   });
 
-  test('CommandResult type can be instantiated with success and content', () => {
+  it('CommandResult type can be instantiated with success and content', () => {
     const result: CommandResult = {
       success: true,
       content: 'Test content'
     };
-    expect(result.success).toBe(true);
-    expect(result.content).toBe('Test content');
-    expect(result.error).toBeUndefined();
+    assert.equal(result.success, true);
+    assert.equal(result.content, 'Test content');
+    assert.equal(result.error, undefined);
   });
 
-  test('CommandResult type can be instantiated with failure and error', () => {
+  it('CommandResult type can be instantiated with failure and error', () => {
     const result: CommandResult = {
       success: false,
       error: 'Test error'
     };
-    expect(result.success).toBe(false);
-    expect(result.error).toBe('Test error');
-    expect(result.content).toBeUndefined();
+    assert.equal(result.success, false);
+    assert.equal(result.error, 'Test error');
+    assert.equal(result.content, undefined);
   });
-}); 
+});
