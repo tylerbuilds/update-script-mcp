@@ -1,5 +1,6 @@
 export default {
   preset: 'ts-jest',
+  roots: ['<rootDir>/tests'],
   testEnvironment: 'node',
   extensionsToTreatAsEsm: ['.ts'],
   moduleNameMapper: {

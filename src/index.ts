@@ -18,6 +18,7 @@ import {
 import { execSync } from "child_process";
 import { resolve, join } from "path";
 import fs from "fs";
+import { pathToFileURL } from "url";
 import { 
   memoryBankTool, 
   generateMemoryBank,
@@ -40,53 +41,9 @@ declare global {
   }
 }
 
-const DEFAULT_CONFIG: UpdateScriptConfig = {
-  rootPath: process.env.UPDATE_SCRIPT_ROOT || `${process.env.HOME || process.env.USERPROFILE}/.update-script`,
+const DEFAULT_CONFIG: Partial<UpdateScriptConfig> = {
+  rootDir: process.env.UPDATE_SCRIPT_ROOT || `${process.env.HOME || process.env.USERPROFILE}/.update-script`,
 };
-
-interface RunUpdateArgs {
-  cwd?: string;
-}
-
-interface GenerateMemoryBankArgs {
-  cwd?: string;
-}
-
-interface WatchProjectArgs {
-  cwd?: string;
-  debounceMs?: number;
-}
-
-interface StopWatchingArgs {
-  cwd?: string;
-}
-
-interface CustomTemplateJsArgs {
-  projectName?: string;
-  projectPath?: string;
-}
-
-interface AnalyzeDependenciesArgs {
-  cwd?: string;
-  format?: 'json' | 'markdown' | 'dot';
-  includeNodeModules?: boolean;
-  depth?: number;
-}
-
-interface GenerateMetricsArgs {
-  cwd?: string;
-  includeComplexity?: boolean;
-  includeCoverage?: boolean;
-  includeLocMetrics?: boolean;
-  outputFormat?: 'json' | 'markdown';
-}
-
-interface CreateVisualDiagramArgs {
-  cwd?: string;
-  type?: 'structure' | 'dependencies' | 'components' | 'all';
-  format?: 'mermaid' | 'dot' | 'svg' | 'png';
-  outputPath?: string;
-}
 
 export const updateScriptTools = {
   run_update: {
@@ -173,8 +130,11 @@ export class UpdateScriptServer {
   private server: Server;
   private fileHandler: FileHandler;
 
-  constructor(config: Partial<UpdateScriptConfig> = {}) {
-    const finalConfig = { ...DEFAULT_CONFIG, ...config };
+  constructor(config: Partial<UpdateScriptConfig> & { rootPath?: string } = {}) {
+    const finalConfig = {
+      ...config,
+      rootDir: config.rootDir ?? config.rootPath ?? DEFAULT_CONFIG.rootDir,
+    };
     this.fileHandler = new FileHandler(finalConfig);
 
     this.server = new Server(
@@ -209,10 +169,11 @@ export class UpdateScriptServer {
     });
   }
 
-  private validateArgs<T>(args: Record<string, unknown>): T {
-    const validatedArgs = args as T;
-    // Basic validation, can be extended later
-    return validatedArgs;
+  private requiredString(value: unknown, key: string): string {
+    if (typeof value !== "string" || !value.trim()) {
+      throw new McpError(ErrorCode.InvalidParams, `Missing or invalid ${key}`);
+    }
+    return value;
   }
 
   private setupToolHandlers() {
@@ -267,36 +228,36 @@ export class UpdateScriptServer {
                 case "run_update": {
                   command = {
                     operation: "run_update",
-                    cwd: this.validateArgs<RunUpdateArgs>(args).cwd,
+                    cwd: this.requiredString(args.cwd, "cwd"),
                   };
                   break;
                 }
 
                 case "watch_project": {
-                  const watchArgs = this.validateArgs<WatchProjectArgs>(args);
+                  if (args.debounceMs !== undefined && typeof args.debounceMs !== "number") {
+                    throw new McpError(ErrorCode.InvalidParams, "Invalid debounceMs");
+                  }
                   command = {
                     operation: "watch_project",
-                    cwd: watchArgs.cwd,
-                    debounceMs: watchArgs.debounceMs,
+                    cwd: this.requiredString(args.cwd, "cwd"),
+                    debounceMs: args.debounceMs,
                   };
                   break;
                 }
 
                 case "stop_watching": {
-                  const stopArgs = this.validateArgs<StopWatchingArgs>(args);
                   command = {
                     operation: "stop_watching",
-                    cwd: stopArgs.cwd,
+                    cwd: this.requiredString(args.cwd, "cwd"),
                   };
                   break;
                 }
 
                 case "custom_template_js": {
-                  const templateArgs = this.validateArgs<CustomTemplateJsArgs>(args);
                   command = {
                     operation: "custom_template_js",
-                    projectName: templateArgs.projectName,
-                    projectPath: templateArgs.projectPath,
+                    projectName: this.requiredString(args.projectName, "projectName"),
+                    projectPath: this.requiredString(args.projectPath, "projectPath"),
                   };
                   break;
                 }
@@ -350,7 +311,7 @@ export class UpdateScriptServer {
     const transport = new StdioServerTransport();
     await this.server.connect(transport);
 
-    console.log("Update Script MCP server started");
+    console.error("Update Script MCP server started");
   }
 }
 
@@ -364,7 +325,7 @@ async function main() {
     while (i < args.length) {
       const arg = args[i];
       if (arg === "--rootPath" && i + 1 < args.length) {
-        config.rootPath = args[i + 1];
+        config.rootDir = args[i + 1];
         i += 2;
       } else {
         // Skip unknown arguments
@@ -380,7 +341,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error("Unhandled error:", error);
-  process.exit(1);
-});
+if (process.argv[1] && fs.existsSync(process.argv[1]) && pathToFileURL(fs.realpathSync(process.argv[1])).href === import.meta.url) {
+  main().catch((error) => {
+    console.error("Unhandled error:", error);
+    process.exit(1);
+  });
+}

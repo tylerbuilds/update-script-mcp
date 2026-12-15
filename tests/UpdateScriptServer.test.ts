@@ -2,9 +2,7 @@
  * @jest-environment node
  */
 import { jest } from '@jest/globals';
-import { UpdateScriptServer } from '../src/index.js';
 import { MockFileHandler } from './mocks/FileHandler.mock.js';
-import { UpdateScriptConfig } from '../src/types.js';
 
 // Mock console methods to avoid cluttering test output
 const originalConsoleError = console.error;
@@ -26,14 +24,14 @@ const mockExit = jest.spyOn(process, 'exit').mockImplementation((code) => {
 });
 
 // Mock modules before importing
-jest.mock('@modelcontextprotocol/sdk/server/index.js', () => ({
+jest.unstable_mockModule('@modelcontextprotocol/sdk/server/index.js', () => ({
   Server: class MockServer {
     onerror: any;
     constructor() {
       this.onerror = null;
     }
     setRequestHandler() {}
-    listen() {
+    connect() {
       return Promise.resolve();
     }
     close() {
@@ -42,19 +40,21 @@ jest.mock('@modelcontextprotocol/sdk/server/index.js', () => ({
   },
 }));
 
-jest.mock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
+jest.unstable_mockModule('@modelcontextprotocol/sdk/server/stdio.js', () => ({
   StdioServerTransport: class MockStdioTransport {},
 }));
 
 // Mock the FileHandler
-jest.mock('../src/services/FileHandler.js', () => ({
+jest.unstable_mockModule('../src/services/FileHandler.js', () => ({
   FileHandler: jest.fn().mockImplementation(() => {
     return new MockFileHandler();
   }),
 }));
 
+const { UpdateScriptServer } = await import('../src/index.js');
+
 describe('UpdateScriptServer', () => {
-  let server: UpdateScriptServer;
+  let server: InstanceType<typeof UpdateScriptServer>;
 
   beforeEach(() => {
     // Clear all mocks before each test
@@ -81,6 +81,6 @@ describe('UpdateScriptServer', () => {
   });
 
   test('run method should not throw errors', async () => {
-    await expect(server.run()).resolves.not.toThrow();
+    await expect(server.run()).resolves.toBeUndefined();
   });
 }); 

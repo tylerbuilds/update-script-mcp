@@ -99,6 +99,8 @@ export interface UpdateScriptResult {
   error?: string;
 }
 
+export type CommandResult = UpdateScriptResult;
+
 // Argument types for tool validation
 export interface RunUpdateArgs {
   cwd: string;
