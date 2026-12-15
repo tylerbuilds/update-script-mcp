@@ -1,7 +1,5 @@
-/**
- * @jest-environment node
- */
-import { jest } from '@jest/globals';
+import { describe, it, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
 import { MockFileHandler } from './mocks/FileHandler.mock.js';
 import { UpdateScriptCommand, CommandResult } from '../src/types.js';
 
@@ -12,7 +10,7 @@ describe('Command Execution', () => {
     fileHandler = new MockFileHandler({ rootDir: '/test/path' });
   });
 
-  test('should execute run_update command successfully', async () => {
+  it('should execute run_update command successfully', async () => {
     const command: UpdateScriptCommand = {
       operation: 'run_update',
       cwd: '/test/project'
@@ -26,11 +24,11 @@ describe('Command Execution', () => {
     fileHandler.setMockResult('run_update', mockResult);
 
     const result = await fileHandler.executeCommand(command);
-    expect(result.success).toBe(true);
-    expect(result.content).toBe('Documentation updated successfully');
+    assert.equal(result.success, true);
+    assert.equal(result.content, 'Documentation updated successfully');
   });
 
-  test('should handle error in watch_project command', async () => {
+  it('should handle error in watch_project command', async () => {
     const command: UpdateScriptCommand = {
       operation: 'watch_project',
       cwd: '/test/project',
@@ -45,11 +43,11 @@ describe('Command Execution', () => {
     fileHandler.setMockResult('watch_project', mockResult);
 
     const result = await fileHandler.executeCommand(command);
-    expect(result.success).toBe(false);
-    expect(result.error).toBe('Failed to start watching: directory not found');
+    assert.equal(result.success, false);
+    assert.equal(result.error, 'Failed to start watching: directory not found');
   });
 
-  test('should execute analyze_dependencies command with default success response', async () => {
+  it('should execute analyze_dependencies command with default success response', async () => {
     const command: UpdateScriptCommand = {
       operation: 'analyze_dependencies',
       cwd: '/test/project',
@@ -60,7 +58,7 @@ describe('Command Execution', () => {
     // No explicit mock setup, should use default success response
 
     const result = await fileHandler.executeCommand(command);
-    expect(result.success).toBe(true);
-    expect(result.content).toBe('Mock result for analyze_dependencies');
+    assert.equal(result.success, true);
+    assert.equal(result.content, 'Mock result for analyze_dependencies');
   });
-}); 
+});

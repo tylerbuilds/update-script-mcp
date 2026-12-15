@@ -32,11 +32,11 @@
     "update-script-mcp": "dist/index.js"
   },
   "scripts": {
-    "build": "tsc && shx chmod +x dist/*.js",
+    "build": "tsc && node -e \"const fs=require('node:fs'); for (const f of fs.readdirSync('dist')) if (f.endsWith('.js')) fs.chmodSync('dist/'+f, fs.statSync('dist/'+f).mode | 0o111)\"",
     "prepare": "npm run build",
     "dev": "ts-node src/index.ts",
     "test": "npm run test:unit && npm run test:integration",
-    "test:unit": "tsc --noEmit -p tsconfig.test.json && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "test:unit": "tsc -p tsconfig.test.json --outDir build/unit --declaration false && cd build/unit/tests && node --test",
     "test:integration": "vitest run --maxWorkers=2",
     "test:watch": "vitest watch"
   },
@@ -54,12 +54,8 @@
   },
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
-    "@types/jest": "^29.5.12",
     "@types/node": "^20.11.19",
-    "jest": "^29.7.0",
-    "shx": "^0.3.4",
     "tailwindcss": "^3.4.1",
-    "ts-jest": "^29.1.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.3",
     "vitest": "4.1.12"

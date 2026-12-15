@@ -1,86 +1,45 @@
-/**
- * @jest-environment node
- */
-import { jest } from '@jest/globals';
-import { MockFileHandler } from './mocks/FileHandler.mock.js';
-
-// Mock console methods to avoid cluttering test output
-const originalConsoleError = console.error;
-const originalConsoleLog = console.log;
-
-beforeAll(() => {
-  console.error = jest.fn();
-  console.log = jest.fn();
-});
-
-afterAll(() => {
-  console.error = originalConsoleError;
-  console.log = originalConsoleLog;
-});
-
-// Mock process.exit to prevent tests from exiting
-const mockExit = jest.spyOn(process, 'exit').mockImplementation((code) => {
-  return undefined as never;
-});
-
-// Mock modules before importing
-jest.unstable_mockModule('@modelcontextprotocol/sdk/server/index.js', () => ({
-  Server: class MockServer {
-    onerror: any;
-    constructor() {
-      this.onerror = null;
-    }
-    setRequestHandler() {}
-    connect() {
-      return Promise.resolve();
-    }
-    close() {
-      return Promise.resolve();
-    }
-  },
-}));
-
-jest.unstable_mockModule('@modelcontextprotocol/sdk/server/stdio.js', () => ({
-  StdioServerTransport: class MockStdioTransport {},
-}));
-
-// Mock the FileHandler
-jest.unstable_mockModule('../src/services/FileHandler.js', () => ({
-  FileHandler: jest.fn().mockImplementation(() => {
-    return new MockFileHandler();
-  }),
-}));
-
-const { UpdateScriptServer } = await import('../src/index.js');
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { UpdateScriptServer } from '../src/index.js';
 
 describe('UpdateScriptServer', () => {
-  let server: InstanceType<typeof UpdateScriptServer>;
+  let server: UpdateScriptServer;
+  let root: string;
+  const originalListeners = new Set(process.listeners('SIGINT'));
 
   beforeEach(() => {
-    // Clear all mocks before each test
-    jest.clearAllMocks();
-    
-    // Create a new server instance
-    server = new UpdateScriptServer({
-      rootPath: '/test/path',
-    });
+    root = mkdtempSync(join(tmpdir(), 'update-script-test-'));
+    server = new UpdateScriptServer({ rootPath: root });
   });
 
   afterEach(() => {
-    // Trigger the SIGINT handler to clean up
-    process.emit('SIGINT');
+    for (const listener of process.listeners('SIGINT')) {
+      if (!originalListeners.has(listener)) process.removeListener('SIGINT', listener);
+    }
+    rmSync(root, { recursive: true, force: true });
   });
 
-  afterAll(() => {
-    // Restore process.exit
-    mockExit.mockRestore();
+  it('should instantiate without errors', () => {
+    assert.ok(server instanceof UpdateScriptServer);
   });
 
-  test('should instantiate without errors', () => {
-    expect(server).toBeInstanceOf(UpdateScriptServer);
+  it('run connects the MCP server to stdio', async () => {
+    const connect = Server.prototype.connect;
+    let calls = 0;
+    try {
+      Server.prototype.connect = async transport => {
+        assert.ok(transport instanceof StdioServerTransport);
+        calls++;
+      };
+      assert.equal(await server.run(), undefined);
+      assert.equal(calls, 1);
+    } finally {
+      Server.prototype.connect = connect;
+    }
   });
-
-  test('run method should not throw errors', async () => {
-    await expect(server.run()).resolves.toBeUndefined();
-  });
-}); 
+});
