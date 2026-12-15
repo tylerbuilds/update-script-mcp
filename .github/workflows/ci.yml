@@ -12,7 +12,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [16.x, 18.x, 20.x]
+        node-version: [16.x, 18.x, 20.x, 22.x]
 
     steps:
     - uses: actions/checkout@v3
@@ -23,4 +23,7 @@ jobs:
         cache: 'npm'
     - run: npm ci
     - run: npm run build
-    - run: npm test 
+    - run: npm run test:unit
+    - name: Run integration tests on supported Vitest 4 versions
+      if: matrix.node-version == '20.x' || matrix.node-version == '22.x'
+      run: npm run test:integration

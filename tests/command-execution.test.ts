@@ -9,7 +9,7 @@ describe('Command Execution', () => {
   let fileHandler: MockFileHandler;
 
   beforeEach(() => {
-    fileHandler = new MockFileHandler({ rootPath: '/test/path' });
+    fileHandler = new MockFileHandler({ rootDir: '/test/path' });
   });
 
   test('should execute run_update command successfully', async () => {

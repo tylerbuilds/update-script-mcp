@@ -1,12 +1,12 @@
 import { CommandResult, UpdateScriptCommand, UpdateScriptConfig } from '../../src/types.js';
 
 export class MockFileHandler {
-  private config: UpdateScriptConfig;
+  private config: Pick<UpdateScriptConfig, "rootDir">;
   private mockResults: Map<string, CommandResult> = new Map();
 
   constructor(config: Partial<UpdateScriptConfig> = {}) {
     this.config = { 
-      rootPath: config.rootPath || '/mock-root-path',
+      rootDir: config.rootDir || '/mock-root-path',
     };
   }
 
@@ -30,7 +30,7 @@ export class MockFileHandler {
   }
 
   getRootPath(): string {
-    return this.config.rootPath;
+    return this.config.rootDir;
   }
 
   // Mock methods that would interact with the file system

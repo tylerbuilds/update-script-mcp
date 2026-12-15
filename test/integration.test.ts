@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'fs-extra';
 import path from 'path';
+import { tmpdir } from 'os';
 import { execSync } from 'child_process';
 import { 
   analyzeMetrics,
@@ -16,7 +17,7 @@ interface ToolResult {
 }
 
 describe('Update Script Tools Integration Tests', () => {
-  const TEST_DIR = path.resolve(__dirname, '../test-project');
+  const TEST_DIR = fs.mkdtempSync(path.join(tmpdir(), 'update-script-test-'));
   const DOCS_DIR = path.resolve(TEST_DIR, 'docs');
   
   // Setup test project structure

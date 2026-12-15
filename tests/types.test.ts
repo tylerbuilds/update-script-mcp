@@ -14,7 +14,8 @@ describe('Types', () => {
     expect(OPERATIONS).toContain('analyze_dependencies');
     expect(OPERATIONS).toContain('generate_metrics');
     expect(OPERATIONS).toContain('create_visual_diagram');
-    expect(OPERATIONS.length).toBe(8);
+    expect(OPERATIONS).toContain('generate_memory_bank');
+    expect(OPERATIONS.length).toBe(9);
   });
 
   test('CommandResult type can be instantiated with success and content', () => {
