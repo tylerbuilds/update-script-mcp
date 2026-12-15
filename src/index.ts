@@ -144,17 +144,8 @@ export class UpdateScriptServer {
       },
       {
         capabilities: {
-          tools: {
-            run_update: updateScriptTools.run_update,
-            generate_memory_bank: updateScriptTools.generate_memory_bank,
-            list_updates: updateScriptTools.list_updates,
-            watch_project: updateScriptTools.watch_project,
-            stop_watching: updateScriptTools.stop_watching,
-            custom_template_js: updateScriptTools.custom_template_js,
-            analyze_dependencies: updateScriptTools.analyze_dependencies,
-            generate_metrics: updateScriptTools.generate_metrics,
-            create_visual_diagram: updateScriptTools.create_visual_diagram,
-          },
+          // Tool definitions are returned by the ListTools handler.
+          tools: {},
         },
       }
     );
